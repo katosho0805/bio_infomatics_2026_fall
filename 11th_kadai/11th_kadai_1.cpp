@@ -16,16 +16,16 @@ int main() {
     mt19937 mt(rnd());
     uniform_int_distribution<> posY(1, H);      // 内側だけ
     uniform_int_distribution<> posX(1, W);
-    uniform_real_distribution<> prob(0.0, 1.0);
+    uniform_real_distribution<> randomProbability(0.0, 1.0);
 
     // 外側1周分を足して 52×52(外堀はずっとS)
-    int board[H+2][W+2], nxt[H+2][W+2];
+    int board[H+2][W+2], nextBoard[H+2][W+2];
 
     // ① 初期化:外堀も含めて全部S
     for (int y = 0; y < H+2; y++) {
         for (int x = 0; x < W+2; x++) {
             board[y][x] = S;
-            nxt[y][x]   = S;
+            nextBoard[y][x] = S;
         }
     }
 
@@ -71,22 +71,28 @@ int main() {
                             if (board[v][u] == I) n++;          // Iなら数える
                         }
                     }
-                    double p = 1 - pow(1 - BETA, n);                // 1-(1-β)^n
-                    if (prob(mt) < p) nxt[y][x] = I;
-                    else              nxt[y][x] = S;
+
+                    double p = 1 - pow(1 - BETA, n);      // 1-(1-β)^n
+
+                    if (randomProbability(mt) < p) nextBoard[y][x] = I;
+                    else              nextBoard[y][x] = S;
                 } else if (board[y][x] == I) {
-                    if (prob(mt) < GAMMA) nxt[y][x] = R;
-                        else              nxt[y][x] = I;                           // γの確率でR、それ以外はI
+                    double randomValue = randomProbability(mt);  // 乱数は1回だけ
+                    if (randomValue < GAMMA) {
+                        nextBoard[y][x] = R;
+                    } else {
+                        nextBoard[y][x] = I;  // γの確率でR、それ以外はI
+                    }
                 } else {
-                    nxt[y][x] = R;                        // Rは変わらない
+                    nextBoard[y][x] = R;                        // Rは変わらない
                 }
             }
         }
 
-        // ⑦ nxt を board に写す(内側だけ)
+        // ⑦ nextBoard を board に写す(内側だけ)
         for (int y = 1; y <= H; y++) {
             for (int x = 1; x <= W; x++) {
-                board[y][x] = nxt[y][x];
+                board[y][x] = nextBoard[y][x];
             }
         }
         t++;

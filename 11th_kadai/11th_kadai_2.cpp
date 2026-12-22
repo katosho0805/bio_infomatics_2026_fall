@@ -17,14 +17,14 @@ int main() {
     mt19937 mt(rnd());
     uniform_int_distribution<> posY(1, H);
     uniform_int_distribution<> posX(1, W);
-    uniform_real_distribution<> prob(0.0, 1.0);
+    uniform_real_distribution<> randomProbability(0.0, 1.0);
 
     // 外側1周はずっとSの外堀
-    int board[H+2][W+2], nxt[H+2][W+2];
+    int board[H+2][W+2], nextBoard[H+2][W+2];
     for (int y = 0; y < H+2; y++) {
         for (int x = 0; x < W+2; x++) {
             board[y][x] = S;
-            nxt[y][x]   = S;
+            nextBoard[y][x] = S;
         }
     }
 
@@ -72,22 +72,26 @@ int main() {
                         }
                     }
                     double p = 1 - pow(1 - BETA, n);
-                    if (prob(mt) < p) nxt[y][x] = I;
-                    else              nxt[y][x] = S;
+                    if (randomProbability(mt) < p) nextBoard[y][x] = I;
+                    else              nextBoard[y][x] = S;
                 } else if (board[y][x] == I) {
-                    double r = prob(mt);                 // 乱数は1回だけ
-                    if (r < DELTA)              nxt[y][x] = D;
-                    else if (r < DELTA + GAMMA) nxt[y][x] = R;
-                    else                        nxt[y][x] = I;
+                    double randomValue = randomProbability(mt);  // 乱数は1回だけ
+                    if (randomValue < DELTA) {
+                        nextBoard[y][x] = D;
+                    } else if (randomValue < DELTA + GAMMA) {
+                        nextBoard[y][x] = R;
+                    } else {
+                        nextBoard[y][x] = I;
+                    }
                 } else {
-                    nxt[y][x] = board[y][x];             // RとDはそのまま
+                    nextBoard[y][x] = board[y][x];             // RとDはそのまま
                 }
             }
         }
 
         for (int y = 1; y <= H; y++) {
             for (int x = 1; x <= W; x++) {
-                board[y][x] = nxt[y][x];
+                board[y][x] = nextBoard[y][x];
             }
         }
         t++;
